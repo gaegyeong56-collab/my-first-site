@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REDZONE // ACCESS TERMINAL</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --red: #ff0000;
+    --red-dim: #cc0000;
+    --red-dark: #880000;
+    --red-glow: rgba(255,0,0,0.15);
+    --red-border: rgba(255,0,0,0.4);
+    --bg: #0a0000;
+    --bg2: #110000;
+    --bg3: #1a0000;
+    --text: #ff4444;
+    --text-dim: #aa2222;
+    --text-muted: #661111;
+    --mono: 'Share Tech Mono', monospace;
+    --display: 'Orbitron', monospace;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.15) 2px,
+      rgba(0,0,0,0.15) 4px
+    );
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(0,0,0,0.6) 100%);
+    pointer-events: none;
+    z-index: 998;
+  }
+
+  .topbar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--red-border);
+    padding: 8px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+  }
+
+  .topbar .status-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background: var(--red);
+    border-radius: 50%;
+    margin-right: 6px;
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 4px var(--red); }
+    50% { opacity: 0.3; box-shadow: none; }
+  }
+
+  header {
+    padding: 40px 20px 30px;
+    text-align: center;
+    border-bottom: 1px solid var(--red-border);
+    background: linear-gradient(180deg, var(--bg2) 0%, var(--bg) 100%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '▓▒░ WARNING ░▒▓';
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.3em;
+    animation: flicker 3s infinite;
+  }
+
+  @keyframes flicker {
+    0%, 95%, 100% { opacity: 1; }
+    96% { opacity: 0.2; }
+    98% { opacity: 0.8; }
+  }
+
+  .logo {
+    font-family: var(--display);
+    font-size: 52px;
+    font-weight: 900;
+    color: var(--red);
+    letter-spacing: 0.15em;
+    text-shadow:
+      0 0 10px rgba(255,0,0,0.8),
+      0 0 30px rgba(255,0,0,0.4),
+      0 0 60px rgba(255,0,0,0.2);
+    animation: textglow 2s ease-in-out infinite alternate;
+    margin-bottom: 6px;
+    position: relative;
+    display: inline-block;
+  }
+
+  @keyframes textglow {
+    from { text-shadow: 0 0 10px rgba(255,0,0,0.8), 0 0 30px rgba(255,0,0,0.4); }
+    to   { text-shadow: 0 0 20px rgba(255,0,0,1), 0 0 50px rgba(255,0,0,0.6), 0 0 80px rgba(255,0,0,0.3); }
+  }
+
+  .logo::before,
+  .logo::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0; left: 0;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    color: var(--red);
+  }
+
+  .logo::before {
+    animation: glitch1 2.5s infinite;
+    clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+    transform: translate(-2px);
+    opacity: 0.7;
+  }
+
+  .logo::after {
+    animation: glitch2 2.5s infinite;
+    clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+    transform: translate(2px);
+    opacity: 0.7;
+  }
+
+  @keyframes glitch1 {
+    0%, 90%, 100% { transform: translate(-2px); }
+    91% { transform: translate(4px); }
+    93% { transform: translate(-4px); }
+  }
+
+  @keyframes glitch2 {
+    0%, 90%, 100% { transform: translate(2px); }
+    91% { transform: translate(-4px); }
+    93% { transform: translate(4px); }
+  }
+
+  .logo-sub {
+    font-family: var(--display);
+    font-size: 11px;
+    letter-spacing: 0.5em;
+    color: var(--text-dim);
+    margin-bottom: 18px;
+  }
+
+  .access-badge {
+    display: inline-block;
+    background: var(--red-dark);
+    border: 1px solid var(--red);
+    color: var(--red);
+    font-size: 10px;
+    padding: 4px 16px;
+    letter-spacing: 0.3em;
+    animation: borderflash 2s step-end infinite;
+  }
+
+  @keyframes borderflash {
+    0%, 100% { border-color: var(--red); }
+    50% { border-color: var(--text-muted); }
+  }
+
+  nav {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--red-border);
+    display: flex;
+    justify-content: center;
+    gap: 0;
+  }
+
+  nav a {
+    color: var(--text-dim);
+    text-decoration: none;
+    padding: 14px 24px;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    border-right: 1px solid var(--red-border);
+    transition: all 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  nav a:first-child { border-left: 1px solid var(--red-border); }
+
+  nav a::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: var(--red);
+    transition: width 0.2s;
+  }
+
+  nav a:hover { color: var(--red); background: var(--red-glow); }
+  nav a:hover::after { width: 100%; }
+  nav a.active { color: var(--red); background: var(--red-glow); }
+  nav a.active::after { width: 100%; }
+
+  .container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 30px 20px;
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 20px;
+  }
+
+  .terminal {
+    background: var(--bg2);
+    border: 1px solid var(--red-border);
+    padding: 20px;
+    position: relative;
+  }
+
+  .terminal::before {
+    content: attr(data-label);
+    position: absolute;
+    top: -1px;
+    left: 20px;
+    background: var(--red-dark);
+    color: var(--red);
+    font-size: 10px;
+    padding: 2px 10px;
+    letter-spacing: 0.2em;
+    border: 1px solid var(--red-border);
+    border-top: none;
+  }
+
+  .terminal-title {
+    font-family: var(--display);
+    font-size: 13px;
+    color: var(--red);
+    letter-spacing: 0.2em;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--red-border);
+  }
+
+  .alert {
+    background: rgba(255,0,0,0.07);
+    border: 1px solid var(--red);
+    border-left: 4px solid var(--red);
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--text);
+    animation: alertpulse 3s ease-in-out infinite;
+  }
+
+  @keyframes alertpulse {
+    0%, 100% { background: rgba(255,0,0,0.07); }
+    50% { background: rgba(255,0,0,0.12); }
+  }
+
+  .alert-title {
+    font-family: var(--display);
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    margin-bottom: 6px;
+    color: var(--red);
+  }
+
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,0,0,0.1);
+    font-size: 12px;
+  }
+
+  .info-row:last-child { border-bottom: none; }
+  .info-key { color: var(--text-muted); letter-spacing: 0.1em; }
+  .info-val { color: var(--text); font-weight: bold; }
+  .info-val.red { color: var(--red); }
+  .info-val.blink { animation: blink 1s step-end infinite; }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+    letter-spacing: 0.1em;
+  }
+
+  .progress-track {
+    height: 6px;
+    background: rgba(255,0,0,0.1);
+    border: 1px solid var(--red-border);
+    margin-bottom: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--red);
+    box-shadow: 0 0 8px var(--red);
+    position: relative;
+  }
+
+  .progress-fill::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    height: 100%;
+    width: 20px;
+    background: linear-gradient(90deg, transparent, rgba(255,200,200,0.5));
+    animation: shimmer 1.5s linear infinite;
+  }
+
+  @keyframes shimmer {
+    from { transform: translateX(-20px); }
+    to { transform: translateX(20px); }
+  }
+
+  .sidebar { display: flex; flex-direction: column; gap: 20px; }
+
+  .stat-card {
+    background: var(--bg2);
+    border: 1px solid var(--red-border);
+    padding: 16px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--red), transparent);
+    animation: scan 2s linear infinite;
+  }
+
+  @keyframes scan {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+  }
+
+  .stat-num {
+    font-family: var(--display);
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--red);
+    line-height: 1;
+    text-shadow: 0 0 15px rgba(255,0,0,0.6);
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.25em;
+  }
+
+  .log-list { font-size: 11px; line-height: 2; }
+  .log-entry { display: flex; gap: 10px; }
+  .log-time { color: var(--text-muted); min-width: 60px; }
+  .log-msg { color: var(--text-dim); }
+  .log-msg.warn { color: var(--red); }
+
+  .input-group { display: flex; gap: 0; margin-top: 16px; }
+
+  .dark-input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--red-border);
+    border-right: none;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 10px 14px;
+    outline: none;
+    letter-spacing: 0.05em;
+  }
+
+  .dark-input:focus { border-color: var(--red); }
+  .dark-input::placeholder { color: var(--text-muted); }
+
+  .dark-btn {
+    background: var(--red-dark);
+    border: 1px solid var(--red);
+    color: var(--red);
+    font-family: var(--display);
+    font-size: 10px;
+    padding: 10px 18px;
+    cursor: pointer;
+    letter-spacing: 0.2em;
+    transition: all 0.15s;
+  }
+
+  .dark-btn:hover {
+    background: var(--red);
+    color: var(--bg);
+    box-shadow: 0 0 20px rgba(255,0,0,0.5);
+  }
+
+  footer {
+    border-top: 1px solid var(--red-border);
+    background: var(--bg2);
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.15em;
+  }
+
+  .footer-logo { font-family: var(--display); color: var(--text-dim); font-size: 11px; }
+  .divider { border: none; border-top: 1px solid var(--red-border); margin: 16px 0; }
+
+  @media (max-width: 700px) {
+    .container { grid-template-columns: 1fr; }
+    .logo { font-size: 32px; }
+    nav { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span><span class="status-dot"></span>SYSTEM ONLINE // ENCRYPTED CONNECTION ACTIVE</span>
+  <span id="clock">00:00:00 UTC</span>
+  <span>NODE: [KR-7743] // TOR RELAY ACTIVE</span>
+</div>
+
+<header>
+  <div class="logo" data-text="REDZONE">REDZONE</div>
+  <div class="logo-sub">// ACCESS TERMINAL v3.9.1 //</div>
+  <div class="access-badge">⚠ RESTRICTED ACCESS ONLY ⚠</div>
+</header>
+
+<nav>
+  <a href="#" class="active">TERMINAL</a>
+  <a href="#">NETWORK</a>
+  <a href="#">ARCHIVE</a>
+  <a href="#">ENCRYPT</a>
+  <a href="#">COMMS</a>
+</nav>
+
+<div class="container">
+  <div style="display: flex; flex-direction: column; gap: 20px;">
+
+    <div class="alert">
+      <div class="alert-title">⚠ CRITICAL ALERT // 경고</div>
+      이 시스템은 허가된 사용자만 접근 가능합니다. 모든 접속 기록은 암호화되어 저장됩니다. 무단 접근 시도는 자동으로 차단됩니다.
+    </div>
+
+    <div class="terminal" data-label="SYS_STATUS">
+      <div class="terminal-title">▸ SYSTEM STATUS</div>
+      <div class="progress-label"><span>FIREWALL INTEGRITY</span><span>94%</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width: 94%"></div></div>
+      <div class="progress-label"><span>ENCRYPTION LAYER</span><span>100%</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width: 100%"></div></div>
+      <div class="progress-label"><span>NETWORK OBFUSCATION</span><span>78%</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width: 78%"></div></div>
+      <hr class="divider">
+      <div class="info-row">
+        <span class="info-key">SERVER STATUS</span>
+        <span class="info-val blink red">● LIVE</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">ACTIVE NODES</span>
+        <span class="info-val red" id="nodes">1,337</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">THREAT LEVEL</span>
+        <span class="info-val red">ELEVATED</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">SESSION ID</span>
+        <span class="info-val" id="session-id">AX-????-????</span>
+      </div>
+    </div>
+
+    <div class="terminal" data-label="CMD_INPUT">
+      <div class="terminal-title">▸ COMMAND INTERFACE</div>
+      <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.8;">
+        root@redzone:~$ <span style="color: var(--text-dim); animation: blink 1s step-end infinite;">_</span>
+      </div>
+      <div class="input-group">
+        <input class="dark-input" type="text" placeholder="ENTER COMMAND // 명령어 입력..." />
+        <button class="dark-btn">EXEC</button>
+      </div>
+    </div>
+
+    <div class="terminal" data-label="ACTIVITY_LOG">
+      <div class="terminal-title">▸ LIVE ACTIVITY LOG</div>
+      <div class="log-list" id="log-list">
+        <div class="log-entry"><span class="log-time">23:41:02</span><span class="log-msg warn">⚠ INTRUSION ATTEMPT BLOCKED [IP: 104.xx.xx.xx]</span></div>
+        <div class="log-entry"><span class="log-time">23:40:55</span><span class="log-msg">● NODE_443 연결 확인됨</span></div>
+        <div class="log-entry"><span class="log-time">23:40:48</span><span class="log-msg">● RELAY_07 → RELAY_12 경로 변경</span></div>
+        <div class="log-entry"><span class="log-time">23:40:31</span><span class="log-msg warn">⚠ 포트 스캔 감지 — 차단 완료</span></div>
+        <div class="log-entry"><span class="log-time">23:40:19</span><span class="log-msg">● 암호화 핸드셰이크 완료</span></div>
+        <div class="log-entry"><span class="log-time">23:40:05</span><span class="log-msg">● REDZONE CORE 부팅 완료</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="sidebar">
+    <div class="stat-card">
+      <div class="stat-num" id="threat-count">47</div>
+      <div class="stat-label">THREATS BLOCKED TODAY</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">TOR</div>
+      <div class="stat-label">ROUTING PROTOCOL</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">AES</div>
+      <div class="stat-label">ENCRYPTION STANDARD</div>
+    </div>
+    <div class="terminal" data-label="CONNECTIONS" style="margin-top: 0;">
+      <div class="terminal-title">▸ ACTIVE RELAYS</div>
+      <div class="info-row">
+        <span class="info-key">NODE_01</span>
+        <span class="info-val blink red">LIVE</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">NODE_04</span>
+        <span class="info-val blink red">LIVE</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">NODE_07</span>
+        <span class="info-val" style="color: var(--text-muted);">IDLE</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">NODE_12</span>
+        <span class="info-val blink red">LIVE</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span class="footer-logo">REDZONE // v3.9.1</span>
+  <span>ALL CONNECTIONS ENCRYPTED AND ANONYMIZED</span>
+  <span>© 2025 REDZONE SYSTEMS</span>
+</footer>
+
+<script>
+  function updateClock() {
+    const now = new Date();
+    const h = String(now.getUTCHours()).padStart(2,'0');
+    const m = String(now.getUTCMinutes()).padStart(2,'0');
+    const s = String(now.getUTCSeconds()).padStart(2,'0');
+    document.getElementById('clock').textContent = h+':'+m+':'+s+' UTC';
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  const chars = '0123456789ABCDEF';
+  let sid = 'AX-';
+  for(let i=0;i<4;i++) sid += chars[Math.floor(Math.random()*16)];
+  sid += '-';
+  for(let i=0;i<4;i++) sid += chars[Math.floor(Math.random()*16)];
+  document.getElementById('session-id').textContent = sid;
+
+  setInterval(() => {
+    const jitter = Math.floor(Math.random() * 10 - 5);
+    document.getElementById('nodes').textContent = (1337 + jitter).toLocaleString();
+  }, 2000);
+
+  let threats = 47;
+  setInterval(() => {
+    if(Math.random() > 0.7) {
+      threats++;
+      document.getElementById('threat-count').textContent = threats;
+    }
+  }, 4000);
+
+  const logMessages = [
+    { cls: 'warn', msg: '⚠ INTRUSION ATTEMPT BLOCKED' },
+    { cls: '', msg: '● 패킷 라우팅 최적화 완료' },
+    { cls: '', msg: '● RELAY 경로 재설정' },
+    { cls: 'warn', msg: '⚠ 알 수 없는 포트 감지 — 모니터링 중' },
+    { cls: '', msg: '● 암호화 키 갱신 완료' },
+    { cls: '', msg: '● 새 노드 연결됨' },
+    { cls: 'warn', msg: '⚠ 비정상 트래픽 감지 — 필터링 완료' },
+  ];
+
+  setInterval(() => {
+    const now = new Date();
+    const h = String(now.getUTCHours()).padStart(2,'0');
+    const m = String(now.getUTCMinutes()).padStart(2,'0');
+    const s = String(now.getUTCSeconds()).padStart(2,'0');
+    const entry = logMessages[Math.floor(Math.random() * logMessages.length)];
+    const list = document.getElementById('log-list');
+    const div = document.createElement('div');
+    div.className = 'log-entry';
+    div.innerHTML = '<span class="log-time">'+h+':'+m+':'+s+'</span><span class="log-msg '+entry.cls+'">'+entry.msg+'</span>';
+    list.insertBefore(div, list.firstChild);
+    if(list.children.length > 10) list.removeChild(list.lastChild);
+  }, 3500);
+
+  document.querySelector('.dark-btn').addEventListener('click', () => {
+    const input = document.querySelector('.dark-input');
+    const val = input.value.trim();
+    if(!val) return;
+    const list = document.getElementById('log-list');
+    const now = new Date();
+    const t = String(now.getUTCHours()).padStart(2,'0')+':'+String(now.getUTCMinutes()).padStart(2,'0')+':'+String(now.getUTCSeconds()).padStart(2,'0');
+    const div = document.createElement('div');
+    div.className = 'log-entry';
+    div.innerHTML = '<span class="log-time">'+t+'</span><span class="log-msg warn">⚡ CMD EXEC: '+val+'</span>';
+    list.insertBefore(div, list.firstChild);
+    input.value = '';
+  });
+
+  document.querySelectorAll('nav a').forEach(a => {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      document.querySelectorAll('nav a').forEach(x => x.classList.remove('active'));
+      a.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
